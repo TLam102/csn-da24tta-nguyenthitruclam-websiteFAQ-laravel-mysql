@@ -161,12 +161,13 @@ class FaqController extends Controller
         return redirect('/admin/faq')->with('ok', 'Đã cập nhật FAQ.');
     }
 
-    // ===== XÓA =====
+        // ===== XÓA =====
     public function destroy(Faq $faq)
     {
         try {
             DB::transaction(function () use ($faq) {
-                $id = $faq->getKey();
+                $id       = $faq->getKey();
+                $cauHoiId = $faq->cau_hoi_id;   // câu hỏi gốc của sinh viên (có thể rỗng)
 
                 // Xóa tệp đính kèm (cả file thật lẫn dòng dữ liệu)
                 if (method_exists($faq, 'tapDinhKems')) {
@@ -185,14 +186,63 @@ class FaqController extends Controller
                     }
                 }
 
+                // Xóa FAQ trước (FAQ tham chiếu tới câu hỏi gốc)
                 $faq->delete();
+
+                // FAQ sinh ra từ câu hỏi của sinh viên: xóa luôn câu hỏi gốc để giảng viên
+                // và sinh viên không còn thấy nó ở bất kỳ tài khoản hay giao diện nào
+                if ($cauHoiId) {
+                    $this->xoaCauHoiGoc((int) $cauHoiId);
+                }
             });
         } catch (\Throwable $e) {
             Log::error('Admin\FaqController@destroy: ' . $e->getMessage());
             return back()->with('loi', 'Không xóa được FAQ. Xem storage/logs/laravel.log.');
         }
 
-        return redirect('/admin/faq')->with('ok', 'Đã xóa FAQ.');
+        return redirect('/admin/faq')->with('ok', 'Đã xóa FAQ và câu hỏi gốc của sinh viên.');
+    }
+
+    /** Xóa câu hỏi của sinh viên cùng câu trả lời, tệp đính kèm (cả file thật lẫn dòng dữ liệu). */
+    private function xoaCauHoiGoc(int $cauHoiId): void
+    {
+        $duongDan = collect();
+
+        // Câu trả lời của giảng viên và tệp đính kèm của chúng
+        if (Schema::hasTable('cau_tra_loi')) {
+            $traLoiIds = DB::table('cau_tra_loi')->where('cau_hoi_id', $cauHoiId)->pluck('tra_loi_id');
+
+            if ($traLoiIds->isNotEmpty()) {
+                if (Schema::hasTable('cau_tra_loi_tep')) {
+                    $duongDan = $duongDan->merge(
+                        DB::table('cau_tra_loi_tep')->whereIn('tra_loi_id', $traLoiIds)->pluck('duong_dan')
+                    );
+                    DB::table('cau_tra_loi_tep')->whereIn('tra_loi_id', $traLoiIds)->delete();
+                }
+                DB::table('cau_tra_loi')->whereIn('tra_loi_id', $traLoiIds)->delete();
+            }
+        }
+
+        // Tệp đính kèm của chính câu hỏi
+        if (Schema::hasTable('cau_hoi_tep')) {
+            if (Schema::hasColumn('cau_hoi_tep', 'duong_dan')) {
+                $duongDan = $duongDan->merge(
+                    DB::table('cau_hoi_tep')->where('cau_hoi_id', $cauHoiId)->pluck('duong_dan')
+                );
+            }
+            DB::table('cau_hoi_tep')->where('cau_hoi_id', $cauHoiId)->delete();
+        }
+
+        DB::table('cau_hoi')->where('cau_hoi_id', $cauHoiId)->delete();
+
+        // Xóa file thật; lỗi ở bước này không làm hỏng việc xóa
+        foreach ($duongDan->filter() as $path) {
+            try {
+                Storage::disk('public')->delete($path);
+            } catch (\Throwable $e) {
+                Log::warning('Xóa tệp lỗi: ' . $e->getMessage());
+            }
+        }
     }
 
     // ===== HÀM PHỤ =====

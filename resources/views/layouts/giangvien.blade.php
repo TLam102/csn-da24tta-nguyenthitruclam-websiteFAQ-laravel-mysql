@@ -64,6 +64,7 @@
                     <strong>{{ $me->name }}</strong>
                     <span>{{ $me->email }}</span>
                 </div>
+                <a href="{{ route('giangvien.dashboard') }}"><i class="fa-solid fa-chalkboard-user"></i> Dashboard giảng viên</a>
                 <a href="{{ route('profile.edit') }}"><i class="fa-regular fa-user"></i> Hồ sơ cá nhân</a>
                 <a href="{{ route('profile.password.edit') }}"><i class="fa-solid fa-key"></i> Đổi mật khẩu</a>
                 <a href="{{ url('/') }}"><i class="fa-solid fa-house"></i> Về trang chủ</a>
