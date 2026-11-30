@@ -44,7 +44,7 @@ Route::middleware(['auth', QuanTriVien::class])->prefix('admin')->name('admin.')
 // KHU VỰC GIẢNG VIÊN  (đường dẫn bắt đầu bằng /giang-vien)
 // =====================================================
 Route::middleware('auth')->prefix('giang-vien')->name('giangvien.')->group(function () {
-    Route::get('/', [GiangVienCauHoiController::class, 'dashboard'])->name('dashboard');
+    Route::get('/tong-quan', [GiangVienCauHoiController::class, 'dashboard'])->name('dashboard');
     Route::get('/cau-hoi', [GiangVienCauHoiController::class, 'index'])->name('cauhoi.index');
     Route::post('/cau-hoi/doc-tat-ca', [GiangVienCauHoiController::class, 'markAllRead'])->name('cauhoi.readall');
     Route::get('/cau-hoi/{id}', [GiangVienCauHoiController::class, 'show'])->whereNumber('id')->name('cauhoi.show');
