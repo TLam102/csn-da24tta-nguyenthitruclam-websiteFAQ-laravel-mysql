@@ -18,8 +18,9 @@ class AppServiceProvider extends ServiceProvider
 
     public function boot(): void
     {
-        // Ép dùng HTTPS khi chạy production (sửa lỗi Mixed Content)
+        // Chạy production (Ethiodeploy): dùng đúng APP_URL (không kèm cổng 3000) và ép HTTPS
         if (config('app.env') === 'production') {
+            URL::forceRootUrl(config('app.url'));
             URL::forceScheme('https');
         }
 

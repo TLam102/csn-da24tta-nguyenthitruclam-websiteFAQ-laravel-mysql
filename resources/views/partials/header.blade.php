@@ -153,14 +153,13 @@
 
                         @if ($hdGiangVien)
                             <a href="{{ route('giangvien.dashboard') }}"><i class="fa-solid fa-chalkboard-user"></i> Dashboard giảng viên</a>
-                            <a href="{{ route('giangvien.cauhoi.index') }}"><i class="fa-solid fa-circle-question"></i> Câu hỏi của sinh viên</a>
                         @endif
 
                         @if ($hdQuanTri)
                             <a href="{{ route('admin.dashboard') }}"><i class="fa-solid fa-gauge"></i> Trang quản trị</a>
                         @endif
 
-                        <a href="{{ route('cauhoi.index') }}"><i class="fa-regular fa-comments"></i> Câu hỏi của tôi</a>
+                        
                         <a href="{{ route('profile.edit') }}"><i class="fa-regular fa-user"></i> Hồ sơ cá nhân</a>
                         <a href="{{ route('profile.password.edit') }}"><i class="fa-solid fa-key"></i> Đổi mật khẩu</a>
 
