@@ -147,21 +147,23 @@ class FaqController extends Controller
 
             if ($slug !== '') {
                 $query->where('d.slug', $slug);
-            if ($q !== '') {
-    // Tách từ khóa thành từng từ; mỗi từ phải xuất hiện ở tiêu đề, nội dung trả lời hoặc tên danh mục
-    $tuKhoa = preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY);
+            }
 
-    $query->where(function ($w) use ($tuKhoa) {
-        foreach ($tuKhoa as $tk) {
-            $like = '%' . addcslashes($tk, '%_\\') . '%';
-            $w->where(function ($x) use ($like) {
-                $x->where('f.cau_hoi', 'like', $like)
-                  ->orWhere('f.cau_tra_loi', 'like', $like)
-                  ->orWhere('d.' . self::COT_TEN_DM, 'like', $like);
-            });
-        }
-    });
-}
+            if ($q !== '') {
+                // Tách từ khóa thành từng từ; mỗi từ phải xuất hiện ở tiêu đề, nội dung trả lời hoặc tên danh mục
+                $tuKhoa = preg_split('/\s+/u', $q, -1, PREG_SPLIT_NO_EMPTY);
+
+                $query->where(function ($w) use ($tuKhoa) {
+                    foreach ($tuKhoa as $tk) {
+                        $like = '%' . addcslashes($tk, '%_\\') . '%';
+                        $w->where(function ($x) use ($like) {
+                            $x->where('f.cau_hoi', 'like', $like)
+                              ->orWhere('f.cau_tra_loi', 'like', $like)
+                              ->orWhere('d.' . self::COT_TEN_DM, 'like', $like);
+                        });
+                    }
+                });
+            }
 
             $query->select('f.faq_id', 'f.danh_muc_id', 'f.cau_hoi', 'f.ngay_cap_nhat', 'f.ngay_tao',
                            'd.' . self::COT_TEN_DM . ' as tendanhmuc', 'd.slug');
