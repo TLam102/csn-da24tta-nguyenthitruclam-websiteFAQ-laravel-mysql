@@ -3,6 +3,17 @@
 @section('title', 'Tổng quan giảng viên')
 
 @section('gv_content')
+@php
+    // Lọc bỏ các câu hỏi mà giảng viên đang đăng nhập đã ẩn
+    $daAn = \Illuminate\Support\Facades\DB::table('cau_hoi_an')
+        ->where('giang_vien_id', auth()->id())
+        ->pluck('cau_hoi_id')->map(fn ($v) => (int) $v)->all();
+    $recent   = collect($recent)->reject(fn ($c) => in_array((int) $c->cau_hoi_pk, $daAn, true));
+    $students = collect($students)->reject(fn ($c) => in_array((int) $c->cau_hoi_pk, $daAn, true));
+@endphp
+@if (session('success'))
+    <div class="gvx-flash">{{ session('success') }}</div>
+@endif
 <div class="gvx-grid">
 
     {{-- ================= CỘT TRÁI ================= --}}
@@ -88,6 +99,14 @@
                                 <a href="{{ route('giangvien.cauhoi.show', $c->cau_hoi_pk) }}" class="gvx-mini">
                                     {{ $c->so_tra_loi > 0 ? 'Xem' : 'Trả lời' }}
                                 </a>
+                                <form action="{{ route('giangvien.cauhoi.an', $c->cau_hoi_pk) }}" method="POST"
+                                      class="gvx-inline"
+                                      onsubmit="return confirm('Ẩn câu hỏi này khỏi danh sách của bạn?')">
+                                    @csrf
+                                    <button type="submit" class="gvx-mini gvx-mini-an" title="Ẩn câu hỏi">
+                                        <i class="fa-regular fa-eye-slash"></i>
+                                    </button>
+                                </form>
                             </td>
                         </tr>
                     @empty
@@ -159,4 +178,10 @@
     </div>
     <script>setTimeout(function(){var e=document.getElementById('gvNotice');if(e)e.remove();},15000);</script>
 @endif
+<style>
+.gvx-inline{display:inline-block;margin:0 0 0 6px}
+.gvx-mini-an{background:#fff;border:1px solid #cbd5c0;color:#6b7280;cursor:pointer;padding:6px 9px;border-radius:8px}
+.gvx-mini-an:hover{background:#fee2e2;border-color:#f87171;color:#b91c1c}
+.gvx-flash{background:#dcfce7;border:1px solid #86efac;color:#166534;padding:10px 14px;border-radius:10px;margin-bottom:14px}
+</style>
 @endsection
