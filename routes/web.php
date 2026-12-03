@@ -7,6 +7,7 @@ use App\Http\Controllers\HomeController;
 use App\Http\Controllers\ProfileController;
 use App\Http\Controllers\ThongBaoController;
 use App\Http\Middleware\QuanTriVien;
+use Illuminate\Support\Facades\DB;
 use Illuminate\Support\Facades\Route;
 
 // ===== Controller khu vực quản trị (đặt bí danh để không trùng tên) =====
@@ -47,6 +48,16 @@ Route::middleware('auth')->prefix('giang-vien')->name('giangvien.')->group(funct
     Route::get('/tong-quan', [GiangVienCauHoiController::class, 'dashboard'])->name('dashboard');
     Route::get('/cau-hoi', [GiangVienCauHoiController::class, 'index'])->name('cauhoi.index');
     Route::post('/cau-hoi/doc-tat-ca', [GiangVienCauHoiController::class, 'markAllRead'])->name('cauhoi.readall');
+
+    // Giảng viên ẩn 1 câu hỏi khỏi giao diện của riêng mình (lưu ở bảng cau_hoi_an)
+    Route::post('/cau-hoi/{id}/an', function ($id) {
+        DB::table('cau_hoi_an')->updateOrInsert(
+            ['giang_vien_id' => auth()->id(), 'cau_hoi_id' => (int) $id],
+            ['created_at' => now()]
+        );
+        return back()->with('success', 'Đã ẩn câu hỏi khỏi danh sách của bạn.');
+    })->whereNumber('id')->name('cauhoi.an');
+
     Route::get('/cau-hoi/{id}', [GiangVienCauHoiController::class, 'show'])->whereNumber('id')->name('cauhoi.show');
     Route::post('/cau-hoi/{id}/tra-loi', [GiangVienCauHoiController::class, 'reply'])->whereNumber('id')->name('cauhoi.reply');
     Route::post('/mau-tra-loi', [GiangVienCauHoiController::class, 'storeTemplate'])->name('mau.store');
